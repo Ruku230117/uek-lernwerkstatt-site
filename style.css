@@ -452,3 +452,10 @@
   .workflow .translate {position:static; margin:10px 16px 0; color:#234b40}
 }
 @media print { .workflow::details-content {display:block;content-visibility:visible} }
+
+.rack-item.mistake b {position:static; margin-top:auto; border-radius:7px; max-width:100%; padding:6px; font-size:.83rem}
+.rack-item.mistake[aria-pressed="false"] {background:#edf6ff;border-color:#3873a4}
+.rack-item.mistake[aria-pressed="false"] b {background:#225c8b}
+.rack-item.mistake:focus {outline:3px solid #173e35;outline-offset:1px}
+.fix-guide:not(:empty) {text-align:center;color:white;font-size:.88rem;padding:3px 0 7px}
+.fix-guide .ru {background:transparent;color:white;padding:0;margin:0}
