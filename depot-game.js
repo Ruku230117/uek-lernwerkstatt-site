@@ -52,13 +52,13 @@ function renderDepoTrainer(t) {
   const tile = p => {
     const picked = selected.includes(p);
     const mistake = g.checked && errors.includes(p);
-    const mark = mistake ? (picked ? '− Entfernen' : '+ Hinzufügen') : picked ? '✓' : '';
+    const mark = mistake ? (picked ? '−' : '+') : picked ? '✓' : '';
     return `<div class="rack-slot">
       <button class="rack-item ${mistake?'mistake':''}" data-piece="${p.id}"
         aria-pressed="${picked}" ${g.success?'disabled':''}>
         ${depotIllustration(p.topic,p.index)}
         <span>${esc(p.label)}</span>${ru(esc(p.ru))}
-        ${mark ? `<b>${mark}</b>` : ''}${mistake?ru(picked?"Убрать":"Добавить"):""}
+        ${mark ? `<b aria-hidden="true">${mark}</b>` : ''}${mistake ? `<span class="sr-only">${picked?"Entfernen":"Hinzufügen"}</span>` : ""}
       </button>
       ${g.success || picked ? '' : `<span class="depo-grip" data-drag-handle="${p.id}" aria-hidden="true">⠿</span>`}
     </div>`;
@@ -67,9 +67,7 @@ function renderDepoTrainer(t) {
     ? `<h3>${final?'Depo vollständig!':'Runde geschafft!'}</h3>
        <strong>+${Math.max(1,3-g.attempts)} ★</strong> &nbsp; ${g.score} / 9 ★
        ${ru(final?'Депо собрано!':'Раунд пройден!')}`
-    : `<h3>Auswahl korrigieren</h3>
-       <p>Tippe auf die markierten Karten. Entferne die überzähligen Gegenstände und füge die fehlenden hinzu.</p>
-       ${ru('Нажми на выделенные карточки, чтобы убрать лишние предметы и добавить недостающие.')}`;
+    : '';
   return `<section class="panel depot-game">
     <div class="game-head">
       <div><strong>Runde ${g.round} / 3</strong> ${translate()}</div>
@@ -85,12 +83,11 @@ function renderDepoTrainer(t) {
       Jeder Fehlversuch kostet einen Stern, mindestens einer bleibt.
       ${ru('Нажми на предмет или перетащи за ручку в корзину. Повторное нажатие убирает его.')}
     </details>
-    ${g.checked?`<div class="round-review" role="status" tabindex="-1">${result}</div>`:''}
+    ${g.success?`<div class="round-review" role="status" tabindex="-1">${result}</div>`:''}
     <div class="game-rack" data-drop-zone="shelf">${pieces.map(tile).join('')}</div>
     <div class="game-dock" data-drop-zone="basket">
-      <div class="fix-guide" role="status">${fixing
-        ? `Noch zu korrigieren: ${errors.length}${ru('Осталось исправить: '+errors.length)}`
-        : !g.success && g.attempts ? `Jetzt erneut prüfen${ru('Теперь проверь ещё раз')}` : ''}</div>
+      <div class="fix-guide" role="status">${!g.success
+        ? `+ Hinzufügen &nbsp; − Entfernen${ru('+ Добавить &nbsp; − Убрать')}` : ''}</div>
       <div class="game-bar">
         <button id="show-kit" aria-expanded="false">Korb ${selected.length} / ${targets.length} ⌃</button>
         <button id="depo-confirm">${g.success?nextLabel:fixing?'Zum Fehler':g.attempts?'Erneut prüfen':'Prüfen'}</button>
@@ -103,9 +100,11 @@ function renderDepoTrainer(t) {
 }
 
 function redrawRound(t, target) {
+  const rulesOpen = $('.game-rules').open;
   const translated = $('.depot-game').classList.contains('show-ru');
   persist();
   content(t);
+  $('.game-rules').open = rulesOpen;
   if (translated) $('.depot-game .translate').click();
   if (target) $(target)?.scrollIntoView({block:'center'});
 }
@@ -164,7 +163,7 @@ function bindDepoTrainer(t) {
       redrawRound(t,'.game-head');
     } else {
       checkRound(t);
-      redrawRound(t,'.round-review');
+      redrawRound(t,game.success ? '.round-review' : null);
     }
   };
   $('#depo-reset').onclick=()=>{
