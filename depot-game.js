@@ -85,13 +85,16 @@ function renderDepoTrainer(t) {
     </details>
     <div class="game-rack" data-drop-zone="shelf">${pieces.map(tile).join('')}</div>
     <div class="game-dock" data-drop-zone="basket">
-      <div class="fix-guide" role="status">${!g.success
-        ? `+ Hinzufügen &nbsp; − Entfernen${ru('+ Добавить &nbsp; − Убрать')}` : ''}</div>
       <div class="game-bar">
-        <button id="show-kit" aria-expanded="false">Korb ${selected.length} / ${targets.length} ⌃</button>
+        <button id="show-kit" aria-expanded="false" aria-controls="kit-items" aria-label="Korb, ${selected.length} von ${targets.length}">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 10l4-7m8 7-4-7M2 10h20M4 10l2.5 10h11L20 10"/>
+          </svg>
+          <span>${selected.length} / ${targets.length}</span>
+        </button>
         <button id="depo-confirm">${g.success?nextLabel:fixing?'Zum Fehler':g.attempts?'Erneut prüfen':'Prüfen'}</button>
       </div>
-      <div class="kit-items" hidden>${selected.map(p=>`<button class="depo-basket-piece" data-remove="${p.id}" ${g.success?'disabled':''}>
+      <div class="kit-items" id="kit-items" hidden>${selected.map(p=>`<button class="depo-basket-piece" data-remove="${p.id}" ${g.success?'disabled':''}>
         <span class="depo-grip" data-drag-handle="${p.id}">⠿</span>${esc(p.label)} ×</button>`).join('')||'Korb leer'}</div>
     </div>
     <button id="depo-reset">Spiel neu starten</button>

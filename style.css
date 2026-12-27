@@ -347,16 +347,22 @@
 .rack-item.mistake { border-color:#bc5731; background:#fff0df; }
 .rack-item.mistake b { background:#963b1b; }
 .game-dock {
-  position:sticky; bottom: max(6px,env(safe-area-inset-bottom)); z-index:4;
-  margin-top:12px; padding:8px; background:#143f34; border-radius:14px;
-  box-shadow:0 4px 14px #16282033;
+  position:sticky; bottom:max(10px,env(safe-area-inset-bottom)); z-index:4;
+  margin:16px auto 0; max-width:330px;
 }
-.game-bar { display:flex; gap:4px; }
-.game-bar button { flex:1; border:0; color:white; background:transparent; font:inherit; font-size:.93rem; font-weight:700; min-height:44px; border-radius:9px; }
-.game-bar #depo-confirm { color:#193c2d; background:#def495; }
-.game-bar #depo-confirm:disabled { opacity:.55; }
-.game-dock.is-drop-hover { outline:4px solid #94bd5a; }
-.kit-items { max-height:26vh; overflow:auto; color:white; }
+.game-bar {display:flex; gap:12px}
+.game-bar button {
+  display:flex; align-items:center; justify-content:center; gap:9px; flex:1;
+  min-height:50px; border:0; border-radius:999px; padding:8px;
+  font:inherit; font-size:1rem; font-weight:700; line-height:1.15;
+  box-shadow:0 4px 12px #142e2430; cursor:pointer;
+}
+.game-bar #show-kit {background:#064539;color:white;white-space:nowrap;font-variant-numeric:tabular-nums}
+.game-bar svg {width:28px;height:28px}
+.game-bar #depo-confirm {color:#173d31;background:#def495}
+.game-dock.is-drop-hover #show-kit {outline:3px solid #94bd5a}
+.kit-items {max-height:26vh;overflow:auto;color:white;background:#143f34;border-radius:14px;padding:8px;margin-top:8px}
+@media(max-width:360px){.game-bar{gap:8px}.game-bar button{font-size:.89rem;gap:5px}}
 .kit-items .depo-basket-piece { width:100%; display:block; padding:12px 8px 12px 40px; margin-top:5px; color:#16392e; background:white; }
 .depot-game #depo-reset { display:block; margin:8px auto; padding:12px; font:inherit; font-size:.87rem; background:none; border:0; color:#415f53; }
 @media(max-width:520px) {
@@ -454,8 +460,8 @@
 .rack-item.mistake[aria-pressed="false"] {background:#edf6ff;border-color:#3873a4}
 .rack-item.mistake[aria-pressed="false"] b {background:#225c8b}
 .rack-item.mistake:focus {outline:3px solid #173e35;outline-offset:1px}
-.fix-guide:not(:empty) {text-align:center;color:white;font-size:.88rem;padding:3px 0 7px}
-.fix-guide .ru {background:transparent;color:white;padding:0;margin:0}
+
+
 
 /* Reserve the bold label width without rebuilding or scrolling the tab strip. */
 .tabs .tab {display:grid; flex:none; justify-items:center}
