@@ -9,7 +9,7 @@ function initCourseNav() {
   const menu = $('#menu-toggle');
   nav.innerHTML = '<a class="nav overview-link" href="#"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M2 11 12 2l10 9M5 9v12h5v-7h4v7h5V9"/></svg>Übersicht</a><div class="course-caption">Kurse</div>';
 
-  for (const [number, label] of [[2, 'Reinigung'], [3, 'Hausdienst'], [4, 'Aussenanlagen und Sicherheit']]) {
+  for (const [number, label] of [[2, 'Reinigung'], [3, 'Hausdienst'], [4, 'Aussenanlagen und Sicherheit'], [5,'Grünflächen und Unterhalt'], [6,'Hubstaplerkurs']]) {
     const group = document.createElement('div');
     group.className = 'course-nav-group';
     group.dataset.course = number;
@@ -19,7 +19,7 @@ function initCourseNav() {
       <button type="button" class="course-nav-toggle" aria-label="Themen zu ÜK${number}" aria-expanded="false" aria-controls="${listId}"><span aria-hidden="true"></span></button>
     </div>
     <ul class="course-nav-topics" id="${listId}" hidden>
-      ${topics.filter(t => courseOf(t) === number).map((t,i) => `<li><a href="#thema/${esc(t.id)}"><span class="topic-index">${String(i+1).padStart(2,"0")}</span><span>${esc(t.title)}</span></a></li>`).join('')}
+      ${topics.filter(t => courseOf(t) === number).map((t,i) => `<li><a href="#thema/${esc(t.id)}"><span class="topic-index">${number===6?t.n:String(i+1).padStart(2,"0")}</span><span>${esc(t.title)}</span></a></li>`).join('')}
     </ul>`;
     group.querySelector('button').onclick = () => setCourseExpanded(group, group.querySelector('ul').hidden);
     nav.append(group);
@@ -97,7 +97,7 @@ let lastCourseRoute;
 let tab='lernen',current=null,query='',filter='all',quizChoice=null,sequenceRounds=[];
 function state(t){return saved[t.id]||(saved[t.id]={status:'offen',steps:{},depot:{},notes:'',repeat:''})}
 function persist(){try{localStorage.setItem('uek-lernwerkstatt-v1',JSON.stringify(saved));storageOK=true}catch{storageOK=false;$('#live').textContent='Speichern nicht möglich. Bitte deine Notizen als Datei sichern.'}}
-function source(t,page=t.pages[0]){if(t.course===4)return `<span class="source-link">Kursunterlage ÜK4, PDF-Seite ${page}, Praxis ${t.n}</span>`;if(t.course===2)return `<span class="source-link">Kursunterlage ÜK2, Seite ${page}, Praxis ${t.n}</span>`;return `<a class="source-link" href="assets/uek3-original.pdf#page=${page}" target="_blank" rel="noopener">Original öffnen ↗, PDF-Seite ${page}, Praxis ${t.n}</a>`}
+function source(t,page=t.pages[0]){if(t.course===6)return `<span class="source-link">Übungsdossier ÜK6, Seite ${page}</span>`;if(t.course>=4)return `<span class="source-link">Kursunterlage ÜK${t.course}, PDF-Seite ${page}, Praxis ${t.n}</span>`;if(t.course===2)return `<span class="source-link">Kursunterlage ÜK2, Seite ${page}, Praxis ${t.n}</span>`;return `<a class="source-link" href="assets/uek3-original.pdf#page=${page}" target="_blank" rel="noopener">Original öffnen ↗, PDF-Seite ${page}, Praxis ${t.n}</a>`}
 function translate(){return '<button type="button" class="translate" aria-expanded="false">RU Перевести</button>'}
 function ru(s){return `<div class="ru" lang="ru">${s}</div>`}
 function list(a){return `<ul>${a.map(x=>`<li>${esc(x[0])}</li>`).join('')}</ul>${ru(`<ul>${a.map(x=>`<li>${esc(x[1])}</li>`).join('')}</ul>`)}`}
@@ -120,7 +120,7 @@ function courseCard(number, title, description) {
       <p>${description}</p>
     </div>
     <div class="course-count">
-      <span>${lessons.length} Praxisthemen</span>
+      <span>${lessons.length} ${number===6?'Kapitel':'Praxisthemen'}</span>
       <span>${done} von ${lessons.length}</span>
       <span aria-hidden="true">→</span>
     </div>
@@ -141,22 +141,25 @@ function home(course) {
         ${courseCard(2, 'Reinigung', 'Böden, Fenster und Sanitäranlagen reinigen')}
         ${courseCard(3, 'Hausdienst', 'Abfälle trennen, Material lagern und Beläge reparieren')}
         ${courseCard(4, 'Aussenanlagen und Sicherheit', 'Flächen reinigen, Fahrzeuge warten und Arbeiten in der Höhe sichern')}
+        ${courseCard(5,'Grünflächen und Unterhalt','Hecken pflegen, Spielplätze prüfen, kompostieren und Aussenanlagen reparieren')}
+        ${courseCard(6,'Hubstaplerkurs','145 Aufgaben zu Flurförderzeugen, Lasten und Sicherheit')}
       </section>`;
     return;
   }
   shownCourse = course;
   $('#app').innerHTML = `<section id="kurs-${course}">
-    <h1 class="course-page-title">ÜK${course} ${course === 4 ? 'Aussenanlagen und Sicherheit' : course === 2 ? 'Reinigung' : 'Hausdienst'}</h1>
+    <h1 class="course-page-title">ÜK${course} ${course===6?'Hubstaplerkurs':course===5?'Grünflächen und Unterhalt':course === 4 ? 'Aussenanlagen und Sicherheit' : course === 2 ? 'Reinigung' : 'Hausdienst'}</h1>
     <div class="tools"><input class="search" id="search" type="search" placeholder="Thema, Werkzeug oder Fachwort suchen …" aria-label="Themen und Materialien durchsuchen" value="${esc(query)}"><select id="filter" aria-label="Nach Lernstand filtern"><option value="all">Alle Lernstände</option><option value="offen">Noch offen</option><option value="lernen">In Vorbereitung</option><option value="wiederholen">Wiederholen</option><option value="sicher">Sicher</option></select></div><div class="cards" id="cards"></div></section>`;$('#filter').value=filter;cards();$('#search').oninput=e=>{query=e.target.value;cards()};$('#filter').onchange=e=>{filter=e.target.value;cards()};}
 function topicCardArt(t){
+  if(t.course===5)return `<img class="course-photo" src="assets/kurs/t${t.cover}.jpg" alt="" loading="lazy">`;
   if(t.id==="uek4-03") return '<img src="assets/topics/uek4-wartung.png" alt="Aufsitzkehrsaugmaschine mit geöffnetem Wartungsfach, Wartungsplan und Werkzeug" loading="lazy">';
   if(t.course===4)return `<img src="assets/topics/uek4-${t.n}.jpg" alt="" loading="lazy">`;
   if(t.course===2)return uk2TopicArt(t);
   const [src,alt]=topicImages[t.id];
   return `<img src="${src}" alt="${esc(alt)}" width="941" height="413" loading="lazy">`;
 }
-function cards(){let matches=topics.filter(t=>courseOf(t)===shownCourse&&(filter==='all'||state(t).status===filter)&&JSON.stringify(t).toLocaleLowerCase().includes(query.toLocaleLowerCase()));$('#cards').innerHTML=matches.length?matches.map(t=>`<article class="topic-card"><div class="card-top"><span class="num">${t.n}</span><span class="badge">PRAXIS ${t.n}</span></div><div class="topic-art">${topicCardArt(t)}</div><h3>${esc(t.title)}</h3><p>${esc(t.desc)}</p><div class="card-meta">${t.depot.length} Depo-Positionen, ${t.groups.reduce((n,g)=>n+g.steps.length,0)} Arbeitsschritte, Kompetenz ${t.competence}</div><div class="card-bottom"><span class="status">${statusLabel(state(t).status)}</span><a class="card-link" href="#thema/${t.id}">Thema öffnen <span>↗</span></a></div></article>`).join(''):'<p class="empty">Keine Themen gefunden. Versuche einen anderen Suchbegriff oder Lernstand.</p>'}
-function topic(t){current=t;const course=courseOf(t),s=state(t);setCourseNav(course,t.id);$('#app').innerHTML=`<div class="topic-head"><div class="eyebrow">ÜK${course} Praxis ${t.n}</div><h1>${esc(t.title)}</h1></div><div class="topic-actions"><label for="topic-status">Mein Lernstand</label><select id="topic-status"><option value="offen">Noch offen</option><option value="lernen">In Vorbereitung</option><option value="wiederholen">Wiederholen</option><option value="sicher">Sicher</option></select></div><nav class="tabs" aria-label="Themenbereiche">${[['lernen','Überblick'],...(t.wasteTypes?[['abfallarten','Abfallarten (20)']]:[]),['depo','Depo'],['depo-test','Depo-Test'],['ablauf','Arbeitsablauf'],['ablauf-test','Arbeitsablauf-Test'],['pruefen','Selbsttest'],['notizen','Meine Notizen']].map(([id,label])=>`<button class="tab ${tab===id?'active':''}" data-tab="${id}" data-label="${esc(label)}" ${tab===id?'aria-current="page"':''}>${label}</button>`).join('')}</nav><div id="topic-content"></div>`;$('#topic-status').value=s.status;$('#topic-status').onchange=e=>{s.status=e.target.value;persist();$('#live').textContent='Lernstand gespeichert.'};
+function cards(){let matches=topics.filter(t=>courseOf(t)===shownCourse&&(filter==='all'||state(t).status===filter)&&JSON.stringify(t).toLocaleLowerCase().includes(query.toLocaleLowerCase()));$('#cards').innerHTML=matches.length?matches.map(t=>t.course===6?chapterCard(t):`<article class="topic-card"><div class="card-top"><span class="num">${t.n}</span><span class="badge">PRAXIS ${t.n}</span></div><div class="topic-art">${topicCardArt(t)}</div><h3>${esc(t.title)}</h3><p>${esc(t.desc)}</p><div class="card-meta">${t.depot.length?t.depot.length+' Depo-Positionen, ':''}${t.groups.reduce((n,g)=>n+g.steps.length,0)} Arbeitsschritte, Kompetenz ${t.competence}</div><div class="card-bottom"><span class="status">${statusLabel(state(t).status)}</span><a class="card-link" href="#thema/${t.id}">Thema öffnen <span>↗</span></a></div></article>`).join(''):'<p class="empty">Keine Themen gefunden. Versuche einen anderen Suchbegriff oder Lernstand.</p>'}
+function topic(t){current=t;const course=courseOf(t),s=state(t);setCourseNav(course,t.id);$('#app').innerHTML=`<div class="topic-head"><div class="eyebrow">ÜK${course} ${course===6?"Kapitel":"Praxis"} ${t.n}</div><h1>${esc(t.title)}</h1></div><div class="topic-actions"><label for="topic-status">Mein Lernstand</label><select id="topic-status"><option value="offen">Noch offen</option><option value="lernen">In Vorbereitung</option><option value="wiederholen">Wiederholen</option><option value="sicher">Sicher</option></select></div><nav class="tabs" aria-label="Themenbereiche">${lessonTabs(t).map(([id,label])=>`<button class="tab ${tab===id?'active':''}" data-tab="${id}" data-label="${esc(label)}" ${tab===id?'aria-current="page"':''}>${label}</button>`).join('')}</nav><div id="topic-content"></div>`;$('#topic-status').value=s.status;$('#topic-status').onchange=e=>{s.status=e.target.value;persist();$('#live').textContent='Lernstand gespeichert.'};
 const tabs = document.querySelectorAll('[data-tab]');
 tabs.forEach(button => button.onclick = () => {
   if (button.dataset.tab === tab) return;
@@ -173,7 +176,7 @@ tabs.forEach(button => button.onclick = () => {
 content(t);}
 function content(t){let html='';const s=state(t);
 if(tab==='lernen'){
-html=overview(t);
+html=t.course===6?chapterOverview(t):overview(t);
 if(t.table)html+=panel('Lagerplätze, Originaltabelle',`<p>Die Tabelle ist als Abbildung in der Unterlage enthalten. Für die konkrete Lagerung zusätzlich das aktuelle Sicherheitsdatenblatt und die betrieblichen Vorgaben beachten.</p>${ru('Таблица из материалов курса (2023):<ul><li>Reinigungsmaterial und Flächendesinfektionsmittel — уборочные материалы и средства дезинфекции поверхностей: внутри помещения; кислые и щелочные средства хранить в отдельных помещениях или разных поддонах; без вентиляции; зона хранения запирается.</li><li>Pflanzenschutzmittel — средства защиты растений: внутри помещения; в поддонах или помещении без стока; без вентиляции; зона запирается.</li><li>Treibstoff (Benzin, Diesel) — топливо: внутри или снаружи по правилам предприятия; внутри — с вентиляцией; зона запирается.</li><li>Brennbare Gase (Propan, Butan) — горючие газы: внутри или снаружи по правилам предприятия; внутри — с вентиляцией; зона запирается.</li><li>Desinfektionsmittel für Wasseraufbereitung — средства дезинфекции для водоподготовки: в предусмотренных помещениях (в таблице указана SIA 385/9); зона запирается.</li><li>Schmiermittel und Öl — смазочные материалы и масло: внутри помещения; для небольших количеств в таблице указано отсутствие вентиляции; зона запирается; масло может храниться с топливом.</li><li>Farben — краски: внутри помещения; для небольших количеств в таблице указано отсутствие вентиляции; зона запирается.</li></ul>Это перевод исходной таблицы, а не актуальная инструкция по хранению. Для конкретного продукта учитывать актуальный Sicherheitsdatenblatt и требования предприятия.')}<a href="assets/quelle-9.png" target="_blank" rel="noopener"><img class="reference-img" src="assets/quelle-9.png" alt="Originalseite 9: Lagerplätze für verschiedene Stoffe"><small>Originaltabelle in voller Grösse öffnen ↗</small></a>`,source(t,9));
 }
 if(tab==='abfallarten'&&t.wasteTypes)html=wastePanels(t);
@@ -196,6 +199,7 @@ if(tab==='pruefen'){
 const q=t.quiz;html=panel('Wissen prüfen',`<p>${q.q}</p>${ru(esc(q.ru))}<div class="quiz-options">${shuffledAnswers(t).map(([a,i])=>`<button class="quiz-answer ${quizChoice!==null?(i===0?'correct':i===quizChoice?'wrong':''):''}" data-answer="${i}" ${quizChoice!==null?'disabled':''}>${esc(a[0])}${ru(esc(a[1]))}</button>`).join('')}</div>${quizChoice!==null?`<div class="feedback" role="status"><strong>${quizChoice===0?'Richtig.':'Noch einmal nachlesen.'}</strong><p>${esc(q.why[0])}</p>${ru(esc(q.why[1]))}</div><button class="button secondary small" id="retry" style="margin-top:15px">Erneut üben</button>`:''}`,source(t));
 
 }
+if(tab==='fragen'||tab==='karten'||tab==='praxis')html=trainingView(t,tab);
 if(tab==='notizen')html=panel('Meine Reflexion',`<p>Was sitzt schon gut? Was möchtest du nochmals praktisch üben?</p>${ru('Что уже получается хорошо? Что нужно ещё раз отработать на практике?')}<label class="note-label" for="notes">Das ist mir gut gelungen</label><textarea id="notes" placeholder="Meine Erfahrungen und Merkhilfen …">${esc(s.notes||'')}</textarea><label class="note-label" for="repeat">Das muss ich nochmals wiederholen</label><textarea id="repeat" placeholder="Hier möchte ich noch sicherer werden …">${esc(s.repeat||'')}</textarea><p class="save-state" id="note-state">${storageOK?'Automatisch in diesem Browser gespeichert.':'Speichern nicht verfügbar. Bitte als Datei sichern.'}</p><button class="button secondary small" id="export">Lernstand & Notizen sichern ↓</button>`,source(t,t.pages[1]));
 $('#topic-content').innerHTML=html;bind(t);
 }
@@ -233,7 +237,7 @@ for (const family of [
 ]) {
   for (const id of family.split(' ')) cleaningFamilies.set(uk2Materials[id].de, family);
 }
-function depoCatalog(t){const all=topics.filter(topic=>courseOf(topic)===courseOf(t)).flatMap(topic=>topic.depot.map((d,index)=>({id:`${topic.id}-${index}`,topic,index,label:topic.id==='uek4-01' && d[0]==='Eimer' ? 'Eimer '+(index===8?'1':'2') : d[0],ru:d[1],correct:topic.id===t.id}))),expected=all.filter(p=>p.correct),category=p=>t.course===2 ? cleaningFamilies.get(p.label) ?? p.label : depoCategory(p.label),used=new Set(expected.map(category)),decoys=all.filter(p=>!p.correct).filter(p=>{const key=category(p);if(used.has(key))return false;used.add(key);return true});return{all,expected,decoys}}
+function depoCatalog(t){const all=topics.filter(topic=>courseOf(topic)===courseOf(t)).flatMap(topic=>topic.depot.map((d,index)=>({id:`${topic.id}-${index}`,topic,index,label:topic.id==='uek4-01' && d[0]==='Eimer' ? 'Eimer '+(index===8?'1':'2') : d[0],ru:d[1],correct:topic.id===t.id}))),expected=all.filter(p=>p.correct),category=p=>t.course===5?gardenFamily(p.label):t.course===2 ? cleaningFamilies.get(p.label) ?? p.label : depoCategory(p.label),used=new Set(expected.map(category)),decoys=all.filter(p=>!p.correct).filter(p=>{const key=category(p);if(used.has(key))return false;used.add(key);return true});return{all,expected,decoys}}
 let depoDrag=null,depoDragEventsReady=false;
 function setupDepoDragEvents(){if(depoDragEventsReady)return;depoDragEventsReady=true;document.addEventListener('pointermove',e=>{if(!depoDrag||e.pointerId!==depoDrag.pointerId)return;depoDrag.ghost.style.left=`${e.clientX}px`;depoDrag.ghost.style.top=`${e.clientY}px`;const target=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-drop-zone]');if(depoDrag.target!==target){depoDrag.target?.classList.remove('is-drop-hover');depoDrag.target=target;target?.classList.add('is-drop-hover')}});document.addEventListener('pointerup',e=>{if(!depoDrag||e.pointerId!==depoDrag.pointerId)return;const drag=depoDrag,target=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-drop-zone]');drag.target?.classList.remove('is-drop-hover');drag.ghost.remove();depoDrag=null;if(target?.dataset.dropZone==='basket'&&drag.origin==='shelf')setDepoTrainerSelection(drag.topic,drag.id,true);else if(target?.dataset.dropZone==='shelf'&&drag.origin==='basket')setDepoTrainerSelection(drag.topic,drag.id,false)});document.addEventListener('pointercancel',e=>{if(!depoDrag||e.pointerId!==depoDrag.pointerId)return;depoDrag.target?.classList.remove('is-drop-hover');depoDrag.ghost.remove();depoDrag=null})}
 function beginDepoDrag(handle,e,t){if(state(t).depoTrainer?.success||e.button!==undefined&&e.button!==0)return;e.preventDefault();const id=handle.dataset.dragHandle,piece=depoCatalog(t).all.find(p=>p.id===id);if(!piece)return;const ghost=document.createElement('div');ghost.className='depo-drag-ghost';ghost.innerHTML=`${depotIllustration(piece.topic,piece.index)}<span>${esc(piece.label)}</span>`;ghost.style.left=`${e.clientX}px`;ghost.style.top=`${e.clientY}px`;document.body.append(ghost);depoDrag={id,topic:t,origin:handle.closest('.depo-basket-piece')?'basket':'shelf',pointerId:e.pointerId,ghost,target:null};try{handle.setPointerCapture(e.pointerId)}catch{}}
@@ -329,6 +333,7 @@ function bindSequences(t) {
   });
 }
 function bind(t){const s=state(t);
+if(t.course>=5)bindTraining(t);
 if(t.wasteTypes)bindWaste(t);
 document.querySelectorAll('.translate').forEach(b=>b.onclick=()=>{const el=b.closest('.panel'),active=el.classList.toggle('show-ru');
 if(active && el.closest('.practice-overview') && !el.querySelector(':scope > .ru')) {
@@ -338,14 +343,14 @@ if(active && el.closest('.practice-overview') && !el.querySelector(':scope > .ru
 b.setAttribute('aria-expanded',active);b.textContent=active?(el.matches('.workflow')?'DE Скрыть':'DE Скрыть перевод'):'RU Перевести'});
 
 if($('#depo-confirm')) bindDepoTrainer(t);
-document.querySelectorAll('[data-photo]').forEach(b=>b.onclick=()=>{$('#large-photo').src=b.dataset.photo;$('#large-photo').alt=b.dataset.caption;$('#photo-caption').textContent=b.dataset.caption+', Quelle: ÜK Praxis EFZ, Kurs '+courseOf(t)+' (2023)';$('#photo-dialog').showModal()});
+document.querySelectorAll('[data-photo]').forEach(b=>b.onclick=()=>openCoursePhoto(b,t));
 document.querySelectorAll('[data-answer]').forEach(b=>b.onclick=()=>{quizChoice=+b.dataset.answer;const show=b.closest('.panel').classList.contains('show-ru');content(t);if(show){let p=document.querySelector('.panel');p.classList.add('show-ru');p.querySelector('.translate').setAttribute('aria-expanded','true');p.querySelector('.translate').textContent='DE Скрыть перевод'}});
 if($('#retry'))$('#retry').onclick=()=>{quizChoice=null;answerOrder=shuffled(3);content(t)};
 if(tab==='ablauf-test') bindSequences(t);
 for(const key of ['notes','repeat'])if($('#'+key))$('#'+key).oninput=e=>{s[key]=e.target.value;persist();$('#note-state').textContent=storageOK?'Gespeichert, nur in diesem Browser.':'Speichern nicht möglich. Bitte als Datei sichern.'};if($('#export'))$('#export').onclick=exportState;
 }
 function exportState(){let file=new Blob([JSON.stringify({app:'ÜK Lernwerkstatt',version:1,exported:new Date().toISOString(),topics:Object.fromEntries(topics.map(t=>[t.id,{title:t.title,...state(t)}]))},null,2)],{type:'application/json'}),url=URL.createObjectURL(file),a=document.createElement('a');a.href=url;a.download='uek-lernstand-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);$('#live').textContent='Lernstand als Datei exportiert.'}
-function route(){let id=location.hash.split('/')[1],t=topics.find(t=>t.id===id);if(t){tab='lernen';sequenceRounds=[];quizChoice=null;topic(t);window.scrollTo(0,0)}else{const course=location.hash==='#kurs-2'?2:location.hash==='#kurs-3'?3:location.hash==='#kurs-4'?4:null;query='';filter='all';home(course);window.scrollTo(0,0)}}
+function route(){let id=location.hash.split('/')[1],t=topics.find(t=>t.id===id);if(t){tab='lernen';sequenceRounds=[];quizChoice=null;topic(t);window.scrollTo(0,0)}else{const course=location.hash==='#kurs-2'?2:location.hash==='#kurs-3'?3:location.hash==='#kurs-4'?4:location.hash==='#kurs-5'?5:location.hash==='#kurs-6'?6:null;query='';filter='all';home(course);window.scrollTo(0,0)}}
 $('#close-photo').onclick=()=>$('#photo-dialog').close();initCourseNav();window.addEventListener('hashchange',route);route();
 
 function overview(t) {
@@ -356,7 +361,7 @@ function overview(t) {
        'Рассортируй отходы, подпиши ёмкости и подготовь их к сдаче в пункт сбора.']
     : t.goal;
 
-  const question = isCleaning || t.course===4
+  const question = isCleaning || t.course>=4
     ? panel('Praxisfrage', `<p>${esc(t.checks[0][0])}</p>${ru(esc(t.checks[0][1]))}
         <details><summary>Antwort anzeigen</summary>
           <p>${esc(t.quiz.why[0])}</p>${ru(esc(t.quiz.why[1]))}
@@ -364,7 +369,7 @@ function overview(t) {
     : panel('Abschlusskontrolle', list(t.checks));
   const terms = isCleaning ? '' : panel('Fachwissen',
     `<details><summary>${t.wasteTypes ? 'Abfallarten und Entsorgung' : 'Fachbegriffe und Grundlagen'}</summary>
-      ${t.id==='uek4-01'?photo('assets/kehrsysteme.jpg','Kehrschaufelsystem und Überwurfsystem','Прямое заметание и переброс через валик'):''}${list(t.knowledge)}</details>`);
+      ${t.id==='uek4-01'?photo('assets/kehrsysteme.jpg','Kehrschaufelsystem und Überwurfsystem','Прямое заметание и переброс через валик'):''}${list(t.knowledge)}</details>${t.course===5?courseFigures(t):''}`);
   return `<div class="practice-overview">
     <div class="overview-cover">${topicCardArt(t)}</div>
     ${panel('Auftrag', `<p>${esc(assignment[0])}</p>${ru(esc(assignment[1]))}

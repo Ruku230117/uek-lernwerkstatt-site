@@ -78,6 +78,11 @@ const cleaningIcons = new Map([
 ].map(id=>[uk2Materials[id].de,id==='pad'?'edgepad':id]));
 
 function depotIllustration(t,i){
+  if(t.course===5){
+    const icon=t.icons[i];
+    if(icon==='-')return '';
+    return `<img class="depo-thumb" src="assets/depo/${icon}${icon.endsWith('.webp')?'':'.png'}" alt="" width="68" height="68" loading="lazy">`;
+  }
   const key=t.depotArt?.[i] ?? depoArt[t.id][i];
   const custom = t.course === 2 ? cleaningIcons.get(t.depot[i][0])
     : t.id === 'verbundsteine' ? (key === 'bucket' ? 'paverbucket' : pavingIcons.has(key) && key)
