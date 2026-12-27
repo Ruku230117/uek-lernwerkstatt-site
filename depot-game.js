@@ -63,17 +63,17 @@ function renderDepoTrainer(t) {
       ${g.success || picked ? '' : `<span class="depo-grip" data-drag-handle="${p.id}" aria-hidden="true">⠿</span>`}
     </div>`;
   };
-  const result = g.success
-    ? `<h3>${final?'Depo vollständig!':'Runde geschafft!'}</h3>
-       <strong>+${Math.max(1,3-g.attempts)} ★</strong> &nbsp; ${g.score} / 9 ★
-       ${ru(final?'Депо собрано!':'Раунд пройден!')}`
-    : '';
+  const title = g.success
+    ? (final ? 'Depo vollständig!' : 'Runde geschafft!')
+    : ['','Schnellstart','Materialmix','Komplettes Depo'][g.round];
   return `<section class="panel depot-game">
     <div class="game-head">
       <div><strong>Runde ${g.round} / 3</strong> ${translate()}</div>
-      <h2>${['','Schnellstart','Materialmix','Komplettes Depo'][g.round]}</h2>
+      <h2 role="status">${title}</h2>
+      ${g.success ? ru(final?'Депо собрано!':'Раунд пройден!') : `
       <p>Wähle alle Gegenstände im Regal, die zur Kursliste gehören.</p>
       ${ru('Выбери на полке все предметы из списка этой темы. В финале собери полное депо. За раунд даётся 3 звезды, каждая неудачная проверка снимает одну, минимум 1.')}
+      `}
       <div class="round-bars">${[1,2,3].map(i=>`<i class="${i<=g.round?'lit':''}"></i>`).join('')}</div>
       <div><span>★ ${g.score} / 9</span><span>Rekord ${state(t).depoBest||0} / 9</span></div>
     </div>
@@ -83,7 +83,6 @@ function renderDepoTrainer(t) {
       Jeder Fehlversuch kostet einen Stern, mindestens einer bleibt.
       ${ru('Нажми на предмет или перетащи за ручку в корзину. Повторное нажатие убирает его.')}
     </details>
-    ${g.success?`<div class="round-review" role="status" tabindex="-1">${result}</div>`:''}
     <div class="game-rack" data-drop-zone="shelf">${pieces.map(tile).join('')}</div>
     <div class="game-dock" data-drop-zone="basket">
       <div class="fix-guide" role="status">${!g.success
@@ -163,7 +162,7 @@ function bindDepoTrainer(t) {
       redrawRound(t,'.game-head');
     } else {
       checkRound(t);
-      redrawRound(t,game.success ? '.round-review' : null);
+      redrawRound(t,game.success ? '.game-head' : null);
     }
   };
   $('#depo-reset').onclick=()=>{

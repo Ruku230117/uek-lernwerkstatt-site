@@ -358,9 +358,6 @@
 .game-dock.is-drop-hover { outline:4px solid #94bd5a; }
 .kit-items { max-height:26vh; overflow:auto; color:white; }
 .kit-items .depo-basket-piece { width:100%; display:block; padding:12px 8px 12px 40px; margin-top:5px; color:#16392e; background:white; }
-.round-review { padding:16px; margin-bottom:12px; border-radius:12px; background:#f7ebd6; }
-.round-review h3 { margin:0 0 6px; }
-.round-review p { margin:6px 0; }
 .depot-game #depo-reset { display:block; margin:8px auto; padding:12px; font:inherit; font-size:.87rem; background:none; border:0; color:#415f53; }
 @media(max-width:520px) {
   .game-rack { grid-template-columns:repeat(2,minmax(0,1fr)); }
@@ -459,3 +456,7 @@
 .rack-item.mistake:focus {outline:3px solid #173e35;outline-offset:1px}
 .fix-guide:not(:empty) {text-align:center;color:white;font-size:.88rem;padding:3px 0 7px}
 .fix-guide .ru {background:transparent;color:white;padding:0;margin:0}
+
+/* Reserve the bold label width without rebuilding or scrolling the tab strip. */
+.tabs .tab {display:grid; flex:none; justify-items:center}
+.tabs .tab::after {content:attr(data-label); font-weight:700; visibility:hidden; height:0; overflow:hidden}

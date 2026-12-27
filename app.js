@@ -156,7 +156,21 @@ function topicCardArt(t){
   return `<img src="${src}" alt="${esc(alt)}" width="941" height="413" loading="lazy">`;
 }
 function cards(){let matches=topics.filter(t=>courseOf(t)===shownCourse&&(filter==='all'||state(t).status===filter)&&JSON.stringify(t).toLocaleLowerCase().includes(query.toLocaleLowerCase()));$('#cards').innerHTML=matches.length?matches.map(t=>`<article class="topic-card"><div class="card-top"><span class="num">${t.n}</span><span class="badge">PRAXIS ${t.n}</span></div><div class="topic-art">${topicCardArt(t)}</div><h3>${esc(t.title)}</h3><p>${esc(t.desc)}</p><div class="card-meta">${t.depot.length} Depo-Positionen, ${t.groups.reduce((n,g)=>n+g.steps.length,0)} Arbeitsschritte, Kompetenz ${t.competence}</div><div class="card-bottom"><span class="status">${statusLabel(state(t).status)}</span><a class="card-link" href="#thema/${t.id}">Thema öffnen <span>↗</span></a></div></article>`).join(''):'<p class="empty">Keine Themen gefunden. Versuche einen anderen Suchbegriff oder Lernstand.</p>'}
-function topic(t){current=t;const course=courseOf(t),s=state(t);setCourseNav(course,t.id);$('#app').innerHTML=`<div class="topic-head"><div class="eyebrow">ÜK${course} Praxis ${t.n}</div><h1>${esc(t.title)}</h1></div><div class="topic-actions"><label for="topic-status">Mein Lernstand</label><select id="topic-status"><option value="offen">Noch offen</option><option value="lernen">In Vorbereitung</option><option value="wiederholen">Wiederholen</option><option value="sicher">Sicher</option></select></div><nav class="tabs" aria-label="Themenbereiche">${[['lernen','Überblick'],...(t.wasteTypes?[['abfallarten','Abfallarten (20)']]:[]),['depo','Depo'],...(course>=3?[['depo-test','Depo-Test']]:[]),['ablauf','Arbeitsablauf'],['pruefen','Selbsttest'],['notizen','Meine Notizen']].map(([id,label])=>`<button class="tab ${tab===id?'active':''}" data-tab="${id}" ${tab===id?'aria-current="page"':''}>${label}</button>`).join('')}</nav><div id="topic-content"></div>`;$('#topic-status').value=s.status;$('#topic-status').onchange=e=>{s.status=e.target.value;persist();$('#live').textContent='Lernstand gespeichert.'};document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;quizChoice=null;sortFeedback=false;topic(t)});content(t);}
+function topic(t){current=t;const course=courseOf(t),s=state(t);setCourseNav(course,t.id);$('#app').innerHTML=`<div class="topic-head"><div class="eyebrow">ÜK${course} Praxis ${t.n}</div><h1>${esc(t.title)}</h1></div><div class="topic-actions"><label for="topic-status">Mein Lernstand</label><select id="topic-status"><option value="offen">Noch offen</option><option value="lernen">In Vorbereitung</option><option value="wiederholen">Wiederholen</option><option value="sicher">Sicher</option></select></div><nav class="tabs" aria-label="Themenbereiche">${[['lernen','Überblick'],...(t.wasteTypes?[['abfallarten','Abfallarten (20)']]:[]),['depo','Depo'],...(course>=3?[['depo-test','Depo-Test']]:[]),['ablauf','Arbeitsablauf'],['pruefen','Selbsttest'],['notizen','Meine Notizen']].map(([id,label])=>`<button class="tab ${tab===id?'active':''}" data-tab="${id}" data-label="${esc(label)}" ${tab===id?'aria-current="page"':''}>${label}</button>`).join('')}</nav><div id="topic-content"></div>`;$('#topic-status').value=s.status;$('#topic-status').onchange=e=>{s.status=e.target.value;persist();$('#live').textContent='Lernstand gespeichert.'};
+const tabs = document.querySelectorAll('[data-tab]');
+tabs.forEach(button => button.onclick = () => {
+  if (button.dataset.tab === tab) return;
+  tab = button.dataset.tab;
+  quizChoice = null;
+  sortFeedback = false;
+  tabs.forEach(item => {
+    item.classList.toggle('active', item === button);
+    if (item === button) item.setAttribute('aria-current', 'page');
+    else item.removeAttribute('aria-current');
+  });
+  content(t);
+});
+content(t);}
 function content(t){let html='';const s=state(t);
 if(tab==='lernen'){
 html=overview(t);
