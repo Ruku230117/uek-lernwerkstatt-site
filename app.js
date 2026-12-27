@@ -223,7 +223,7 @@ function depoCategory(label){if(/^Eimer( [12])?$/.test(label))return 'eimer';if(
 // Related equipment should never appear as a wrong choice in the same round.
 const cleaningFamilies = new Map();
 for (const family of [
-  'boots rubber', 'wet mop flat dust textile', 'single spraydisc',
+  'dose pour', 'boots rubber', 'wet mop flat dust textile', 'single spraydisc',
   'driver driverpad spraydriver pads spraypads pad', 'edge handpad',
   'dryvac brushvac', 'bucket yellowbucket windowbucket double press',
   'cloth blue blueskirting yellow red whitecloth windowcloth',
