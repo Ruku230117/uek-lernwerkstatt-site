@@ -24,6 +24,7 @@ function courseFigures(t){
 function chapterCard(t){
   const count=t.questions.length;
   return `<article class="topic-card chapter"><div class="card-top"><span class="badge">Kapitel ${t.n}</span></div>
+    <div class="topic-art"><img src="assets/topics/${t.id}.jpg" alt="" loading="lazy"></div>
     <h3>${esc(t.title)}</h3><p>${count} Aufgaben</p>
     <div class="card-bottom"><span class="status">${statusLabel(state(t).status)}</span><a class="card-link" href="#thema/${t.id}">Kapitel öffnen ↗</a></div></article>`;
 }

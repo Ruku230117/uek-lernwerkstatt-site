@@ -146,22 +146,22 @@ topics.push(...[
    ]
   ],
   "icons": [
-   "-",
-   "-",
+   "uek5/1",
+   "uek5/2",
    "uek4/workgloves",
    "uek2/boots.webp",
    "foldingrule",
    "foldingsignal",
-   "-",
-   "-",
-   "-",
-   "-",
-   "-",
-   "-",
+   "uek5/3",
+   "uek5/4",
+   "uek5/5",
+   "uek5/6",
+   "uek5/7",
+   "uek5/8",
    "uek4/broom",
    "uek4/blower",
-   "-",
-   "-"
+   "uek5/9",
+   "uek5/10"
   ],
   "important": [
    [
@@ -565,19 +565,19 @@ topics.push(...[
    "uek2/goggles.webp",
    "uek2/boots.webp",
    "uek2/signal.webp",
-   "-",
-   "-",
-   "-",
-   "-",
-   "-",
-   "-",
-   "-",
-   "-",
-   "-",
+   "uek5/11",
+   "uek5/12",
+   "uek5/13",
+   "uek5/14",
+   "uek5/15",
+   "uek5/16",
+   "uek5/17",
+   "uek5/18",
+   "uek5/19",
    "foldingrule",
-   "-",
-   "-",
-   "-"
+   "uek5/20",
+   "uek5/21",
+   "uek5/22"
   ],
   "important": [
    [
@@ -804,17 +804,17 @@ topics.push(...[
    "uek4/mask",
    "foldingsignal",
    "cover",
-   "-",
-   "-",
-   "-",
-   "-",
-   "-",
+   "uek5/23",
+   "uek5/24",
+   "uek5/25",
+   "uek5/26",
+   "uek5/27",
    "brush",
    "wateringcan",
    "paverbucket",
-   "-",
-   "-",
-   "-"
+   "uek5/28",
+   "uek5/29",
+   "uek5/30"
   ],
   "important": [
    [
@@ -1045,15 +1045,15 @@ topics.push(...[
    "uek4/mask",
    "foldingsignal",
    "cover",
-   "-",
-   "-",
+   "uek5/24",
+   "uek5/31",
    "brush",
    "wateringcan",
    "paverbucket",
-   "-",
+   "uek5/32",
    "uek4/shovel",
-   "-",
-   "-"
+   "uek5/33",
+   "uek5/30"
   ],
   "important": [
    [

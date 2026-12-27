@@ -151,7 +151,7 @@ function home(course) {
     <h1 class="course-page-title">ÜK${course} ${course===6?'Hubstaplerkurs':course===5?'Grünflächen und Unterhalt':course === 4 ? 'Aussenanlagen und Sicherheit' : course === 2 ? 'Reinigung' : 'Hausdienst'}</h1>
     <div class="tools"><input class="search" id="search" type="search" placeholder="Thema, Werkzeug oder Fachwort suchen …" aria-label="Themen und Materialien durchsuchen" value="${esc(query)}"><select id="filter" aria-label="Nach Lernstand filtern"><option value="all">Alle Lernstände</option><option value="offen">Noch offen</option><option value="lernen">In Vorbereitung</option><option value="wiederholen">Wiederholen</option><option value="sicher">Sicher</option></select></div><div class="cards" id="cards"></div></section>`;$('#filter').value=filter;cards();$('#search').oninput=e=>{query=e.target.value;cards()};$('#filter').onchange=e=>{filter=e.target.value;cards()};}
 function topicCardArt(t){
-  if(t.course===5)return `<img class="course-photo" src="assets/kurs/t${t.cover}.jpg" alt="" loading="lazy">`;
+  if(t.course===5)return `<img class="course-photo" src="assets/topics/${t.id}.jpg" alt="" loading="lazy">`;
   if(t.id==="uek4-03") return '<img src="assets/topics/uek4-wartung.png" alt="Aufsitzkehrsaugmaschine mit geöffnetem Wartungsfach, Wartungsplan und Werkzeug" loading="lazy">';
   if(t.course===4)return `<img src="assets/topics/uek4-${t.n}.jpg" alt="" loading="lazy">`;
   if(t.course===2)return uk2TopicArt(t);
